@@ -46,4 +46,4 @@ Right-click any app button → **Applet preferences → Configure...** to custom
 
 Derived from the Cinnamon desktop's built-in `grouped-window-list@cinnamon.org` applet by the Linux Mint / Cinnamon team.
 
-Licensed under the **GNU General Public License v2.0** — see [LICENSE](LICENSE) for details.
+Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE) for details.
