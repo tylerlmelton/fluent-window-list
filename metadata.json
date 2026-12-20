@@ -1,0 +1,11 @@
+{
+    "name": "Fluent Window List",
+    "version": "1.0.0",
+    "author": "tylerlmelton",
+    "url": "https://github.com/tylerlmelton/fluent-window-list",
+    "role": "panellauncher, windowattentionhandler",
+    "uuid": "fluent-window-list@tylerlmelton",
+    "description": "Windows 11-style Cinnamon window list with app grouping",
+    "icon": "cs-windows",
+    "max-instances": -1
+}

@@ -1,0 +1,412 @@
+/* Fluent Window List — Windows 11 Taskbar Styling (Light & Dark, System Accent) */
+
+.fluent-window-list-box {
+    spacing: 2px;
+}
+
+.fluent-window-list-box.vertical {
+    spacing: 2px;
+}
+
+/* Outer button slot (handles hover/focus/active states for its inner Fluent card) */
+.fluent-window-list-item-box {
+    text-align: left;
+    font-weight: normal;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0px;
+}
+
+.fluent-dark .fluent-window-list-item-box {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.fluent-light .fluent-window-list-item-box {
+    color: rgba(24, 24, 24, 0.92);
+}
+
+/* Primary rounded Windows 11 taskbar card */
+.fluent-card-bg {
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+
+/* Dark theme tile states */
+.fluent-dark .fluent-window-list-item-box:hover .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.fluent-dark .fluent-window-list-item-box:focus .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.fluent-dark .fluent-window-list-item-box:focus:hover .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.fluent-dark .fluent-window-list-item-box.fluent-pressed .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Light theme tile states */
+.fluent-light .fluent-window-list-item-box:hover .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.fluent-light .fluent-window-list-item-box:focus .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(0, 0, 0, 0.09);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.fluent-light .fluent-window-list-item-box:focus:hover .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-color: rgba(0, 0, 0, 0.11);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+}
+
+.fluent-light .fluent-window-list-item-box.fluent-pressed .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Stacked multi-window card peeking behind the primary tile */
+.fluent-stack-plate {
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition-duration: 120ms;
+}
+
+.fluent-dark .fluent-stack-plate {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.fluent-dark .fluent-window-list-item-box:hover .fluent-stack-plate,
+.fluent-dark .fluent-window-list-item-box:focus .fluent-stack-plate {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.11);
+}
+
+.fluent-light .fluent-stack-plate {
+    background-color: rgba(255, 255, 255, 0.42);
+    border-color: rgba(0, 0, 0, 0.07);
+}
+
+.fluent-light .fluent-window-list-item-box:hover .fluent-stack-plate,
+.fluent-light .fluent-window-list-item-box:focus .fluent-stack-plate {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.10);
+}
+
+/* When stacked and active (not focused), give the primary card a subtle base surface so the stack depth reads cleanly */
+.fluent-dark .fluent-window-list-item-box.fluent-stacked .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.fluent-light .fluent-window-list-item-box.fluent-stacked .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.52);
+    border-color: rgba(0, 0, 0, 0.07);
+}
+
+.fluent-dark .fluent-window-list-item-box.fluent-stacked:focus .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.fluent-light .fluent-window-list-item-box.fluent-stacked:focus .fluent-card-bg {
+    background-color: rgba(255, 255, 255, 0.88);
+    border-color: rgba(0, 0, 0, 0.10);
+}
+
+/* Demands attention (warm Fluent amber glow) */
+.fluent-dark .fluent-window-list-item-demands-attention .fluent-card-bg {
+    background-color: rgba(255, 159, 67, 0.24);
+    border-color: rgba(255, 159, 67, 0.55);
+}
+
+.fluent-light .fluent-window-list-item-demands-attention .fluent-card-bg {
+    background-color: rgba(216, 100, 16, 0.18);
+    border-color: rgba(216, 100, 16, 0.50);
+}
+
+/* Windows 11 bottom/edge pill indicator */
+.fluent-indicator {
+    border-radius: 99px;
+}
+
+/* Progress overlay bar */
+.fluent-window-list-item-box .fluent-progress {
+    border-radius: 0 0 5px 5px;
+}
+
+/* Window count & notification badges */
+.fluent-window-list-badge {
+    border-radius: 99px;
+    padding: 0px 3px;
+    margin: 0px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.fluent-window-list-number-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.fluent-window-list-notifications-badge {
+    border-radius: 99px;
+    padding: 0px 3px;
+    margin: 0px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.fluent-window-list-notifications-badge-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.fluent-window-list-button-label {
+    padding-left: 5px;
+    font-size: 9.5pt;
+    font-weight: normal;
+}
+
+/* ScrollBox (overflow slider arrows) */
+.fluent-window-list-scrollbox-scrollview.vfade {
+    -st-vfade-offset: 48px;
+    -st-hfade-offset: 0;
+}
+
+.fluent-window-list-scrollbox-scrollview.hfade {
+    -st-hfade-offset: 48px;
+    -st-vfade-offset: 0;
+}
+
+.fluent-window-list-scrollbox-button {
+    border-radius: 5px;
+    padding: 0 4px;
+    margin: 3px 2px;
+    transition-duration: 120ms;
+}
+
+.fluent-dark .fluent-window-list-scrollbox-button {
+    color: rgba(255, 255, 255, 0.80);
+}
+
+.fluent-dark .fluent-window-list-scrollbox-button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.fluent-dark .fluent-window-list-scrollbox-button:active {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.fluent-light .fluent-window-list-scrollbox-button {
+    color: rgba(24, 24, 24, 0.78);
+}
+
+.fluent-light .fluent-window-list-scrollbox-button:hover {
+    background-color: rgba(255, 255, 255, 0.75);
+    color: #181818;
+}
+
+.fluent-light .fluent-window-list-scrollbox-button:active {
+    background-color: rgba(255, 255, 255, 0.92);
+}
+
+.fluent-window-list-scrollbox-button-icon {
+    icon-size: 14px;
+    color: inherit;
+}
+
+/* =========================================================
+ * Windows 11 Fluent Hover Thumbnail Preview Flyout
+ * ========================================================= */
+.fluent-window-list-thumbnail-menu {
+    border-radius: 8px;
+    padding: 6px;
+}
+
+.fluent-window-list-thumbnail-menu.fluent-dark {
+    background-color: rgba(36, 36, 40, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f3f3f3;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.fluent-window-list-thumbnail-menu.fluent-light {
+    background-color: rgba(246, 246, 248, 0.97);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    color: #1c1c1c;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.fluent-thumbnail-box {
+    spacing: 6px;
+    padding: 2px;
+}
+
+.fluent-thumbnail-card {
+    border-radius: 6px;
+    padding: 8px;
+    spacing: 6px;
+    border: 1px solid transparent;
+    transition-duration: 100ms;
+}
+
+.fluent-dark .fluent-thumbnail-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.fluent-dark .fluent-thumbnail-card:selected,
+.fluent-dark .fluent-thumbnail-card:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.fluent-light .fluent-thumbnail-card {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+.fluent-light .fluent-thumbnail-card:selected,
+.fluent-light .fluent-thumbnail-card:hover {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+}
+
+.fluent-thumbnail-header {
+    spacing: 6px;
+    padding-bottom: 2px;
+}
+
+.fluent-thumbnail-icon-bin {
+    padding-right: 2px;
+}
+
+.fluent-window-list-thumbnail-label {
+    font-size: 9pt;
+    font-weight: normal;
+}
+
+.fluent-thumbnail-preview {
+    border-radius: 4px;
+}
+
+/* Fluent thumbnail close button */
+.fluent-thumbnail-close-btn {
+    border-radius: 4px;
+    padding: 2px;
+    width: 22px;
+    height: 22px;
+    background-color: transparent;
+    transition-duration: 100ms;
+}
+
+.fluent-dark .fluent-thumbnail-close-btn {
+    color: rgba(255, 255, 255, 0.80);
+}
+
+.fluent-light .fluent-thumbnail-close-btn {
+    color: rgba(24, 24, 24, 0.78);
+}
+
+.fluent-thumbnail-close-btn:hover {
+    background-color: #c42b1c;
+    color: #ffffff;
+}
+
+.fluent-thumbnail-close-btn:active {
+    background-color: #a82215;
+    color: #ffffff;
+}
+
+.fluent-window-list-thumbnail-alert {
+    background-color: rgba(255, 159, 67, 0.22);
+    border-color: rgba(255, 159, 67, 0.60);
+}
+
+/* =========================================================
+ * Windows 11 Fluent Right-Click Jump List / Context Menu
+ * ========================================================= */
+.fluent-context-menu {
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.fluent-context-menu.fluent-dark {
+    background-color: rgba(36, 36, 40, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f3f3f3;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.50);
+}
+
+.fluent-context-menu.fluent-light {
+    background-color: rgba(249, 249, 251, 0.98);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    color: #1c1c1c;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.fluent-context-menu .popup-menu-content {
+    padding: 4px;
+}
+
+.fluent-context-menu .popup-menu-item {
+    border-radius: 5px;
+    padding: 6px 12px;
+    margin: 1px 2px;
+    spacing: 10px;
+}
+
+.fluent-context-menu.fluent-dark .popup-menu-item:active {
+    background-color: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+}
+
+.fluent-context-menu.fluent-light .popup-menu-item:active {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #141414;
+}
+
+.fluent-context-menu.fluent-dark .popup-sub-menu {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 5px;
+}
+
+.fluent-context-menu.fluent-light .popup-sub-menu {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-radius: 5px;
+}
+
+.fluent-context-menu.fluent-dark .popup-separator-menu-item {
+    -gradient-height: 1px;
+    -gradient-start: rgba(255, 255, 255, 0.10);
+    -gradient-end: rgba(255, 255, 255, 0.10);
+    margin: 3px 6px;
+}
+
+.fluent-context-menu.fluent-light .popup-separator-menu-item {
+    -gradient-height: 1px;
+    -gradient-start: rgba(0, 0, 0, 0.09);
+    -gradient-end: rgba(0, 0, 0, 0.09);
+    margin: 3px 6px;
+}
