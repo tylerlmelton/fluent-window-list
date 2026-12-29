@@ -1,7 +1,27 @@
+# Python artifacts
 __pycache__/
 *.py[cod]
 *$py.class
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
 *.swp
 *.swo
 *~
-.DS_Store
+.vscode/
+.idea/
+
+# Backups & logs
+*.bak
+*.backup*
+*.orig
+*.log
+
+# Debian packaging build artifacts
+debian/.debhelper/
+debian/cinnamon-applet-fluent-window-list/
+debian/debhelper-build-stamp
+debian/files
+debian/*.debhelper.log
+debian/*.substvars

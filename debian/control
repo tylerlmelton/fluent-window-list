@@ -1,0 +1,28 @@
+Source: cinnamon-applet-fluent-window-list
+Section: x11
+Priority: optional
+Maintainer: Tyler Melton <tylerlmelton@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/tylerlmelton/fluent-window-list
+Vcs-Git: https://github.com/tylerlmelton/fluent-window-list.git
+Vcs-Browser: https://github.com/tylerlmelton/fluent-window-list
+Rules-Requires-Root: no
+
+Package: cinnamon-applet-fluent-window-list
+Architecture: all
+Depends:
+ ${misc:Depends},
+ cinnamon (>= 6.0),
+ gir1.2-gtk-3.0,
+ python3,
+Description: Windows 11-style Cinnamon window list with app grouping
+ Fluent Window List is a Windows 11 Fluent-styled grouped window list applet
+ for the Cinnamon desktop environment, forked from Cinnamon's default
+ grouped-window-list@cinnamon.org applet.
+ .
+ Features include floating rounded taskbar tiles with full-panel-height click
+ targets, animated bottom/edge pill indicators, automatic light/dark and
+ system accent color detection, stacked multi-window card indicators, click
+ press bounce animations, Fluent-styled hover thumbnail preview cards and
+ right-click menus, and compatibility with the Blur Cinnamon extension.
