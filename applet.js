@@ -306,6 +306,11 @@ class FluentWindowListApplet extends Applet.Applet {
         this.signals.connect(this.tracker, 'window-app-changed', (...args) => this._onWindowAppChanged(...args));
 
         this._portalSettings = null;
+        this._superWatcherId = 0;
+        this._superOverlayTimerId = 0;
+        this._superPressedAt = 0;
+        this._superOverlayActive = false;
+        this._superOverlayFromHold = false;
         try {
             const schemaSource = Gio.SettingsSchemaSource.get_default();
             if (schemaSource && schemaSource.lookup('org.x.apps.portal', true)) {
@@ -347,6 +352,9 @@ class FluentWindowListApplet extends Applet.Applet {
             {key: 'show-apps-order-hotkey', value: 'showAppsOrderHotkey', cb: this.bindAppKeys},
             {key: 'show-apps-order-timeout', value: 'showAppsOrderTimeout', cb: null},
             {key: 'super-num-hotkeys', value: 'SuperNumHotkeys', cb: this.bindAppKeys},
+            {key: 'super-num-hotkeys-numpad', value: 'superNumHotkeysNumpad', cb: this.bindAppKeys},
+            {key: 'super-num-hotkeys-pinned-only', value: 'superNumHotkeysPinnedOnly', cb: null},
+            {key: 'super-num-hotkeys-overlay', value: 'superNumHotkeysOverlay', cb: this.bindAppKeys},
             {key: 'title-display', value: 'titleDisplay', cb: this.updateTitleDisplay},
             {key: 'launcher-animation-effect', value: 'launcherAnimationEffect', cb: null},
             {key: 'enable-stacked-cards', value: 'enableStackedCards', cb: this.onStackedCardsChange},
@@ -501,9 +509,12 @@ class FluentWindowListApplet extends Applet.Applet {
         this.unbindAppKeys();
 
         if (this.state.settings.SuperNumHotkeys) {
-            for (let i = 1; i < 10; i++) {
+            for (let i = 1; i <= 10; i++) {
                 this.bindAppKey(i);
                 this.bindNewAppKey(i);
+            }
+            if (this.state.settings.superNumHotkeysOverlay) {
+                this._startSuperWatcher();
             }
         }
         Main.keybindingManager.addHotKey('fluent-window-list-launch-show-apps-order', this.state.settings.showAppsOrderHotkey, () =>
@@ -515,7 +526,8 @@ class FluentWindowListApplet extends Applet.Applet {
     }
 
     unbindAppKeys() {
-        for (let i = 1; i < 10; i++) {
+        this._stopSuperWatcher();
+        for (let i = 1; i <= 10; i++) {
             Main.keybindingManager.removeHotKey('fluent-window-list-launch-app-key-' + i);
             Main.keybindingManager.removeHotKey('fluent-window-list-launch-new-app-key-' + i);
         }
@@ -523,26 +535,143 @@ class FluentWindowListApplet extends Applet.Applet {
         Main.keybindingManager.removeHotKey('fluent-window-list-launch-cycle-menus');
     }
 
+    _getHotkeyKeyName(i) {
+        return (i === 10) ? '0' : String(i);
+    }
+
     bindAppKey(i) {
-        Main.keybindingManager.addHotKey('fluent-window-list-launch-app-key-' + i, '<Super>' + i, () => this.onAppKeyPress(i));
+        const keyName = this._getHotkeyKeyName(i);
+        let binding = '<Super>' + keyName;
+        if (this.state.settings.superNumHotkeysNumpad) {
+            binding += '::<Super>KP_' + keyName;
+        }
+        Main.keybindingManager.addHotKey('fluent-window-list-launch-app-key-' + i, binding, () => this.onAppKeyPress(i));
     }
 
     bindNewAppKey(i) {
-        Main.keybindingManager.addHotKey('fluent-window-list-launch-new-app-key-' + i, '<Super><Shift>' + i, () =>
+        const keyName = this._getHotkeyKeyName(i);
+        let binding = '<Super><Shift>' + keyName;
+        if (this.state.settings.superNumHotkeysNumpad) {
+            binding += '::<Super><Shift>KP_' + keyName;
+        }
+        Main.keybindingManager.addHotKey('fluent-window-list-launch-new-app-key-' + i, binding, () =>
             this.onNewAppKeyPress(i)
         );
     }
 
+    _isSuperHeld() {
+        const [, , mods] = global.get_pointer();
+        return (mods & (Clutter.ModifierType.SUPER_MASK | Clutter.ModifierType.MOD4_MASK)) !== 0;
+    }
+
+    _hasExternalMenuOpen() {
+        if (this.state.menuOpen) return true;
+        if (!global.menuStack || global.menuStack.length === 0) return false;
+        return global.menuStack.some(menu =>
+            menu && menu.box && !menu.box.has_style_class_name('fluent-window-list-thumbnail-menu')
+        );
+    }
+
+    _startSuperWatcher() {
+        this._stopSuperWatcher();
+        this._superWatcherId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 120, () => {
+            if (!this.state || this.state.willUnmount) {
+                this._superWatcherId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            if (this.state.panelEditMode) {
+                if (this._superOverlayActive) this._hideOverlay();
+                this._superPressedAt = 0;
+                return GLib.SOURCE_CONTINUE;
+            }
+            const held = this._isSuperHeld();
+            if (held) {
+                if (this._superPressedAt === 0) {
+                    this._superPressedAt = Date.now();
+                } else if (!this._superOverlayActive
+                    && (Date.now() - this._superPressedAt >= 300)
+                    && !this._hasExternalMenuOpen()) {
+                    this._showOverlay(true);
+                }
+            } else {
+                this._superPressedAt = 0;
+                if (this._superOverlayActive && this._superOverlayFromHold) {
+                    this._hideOverlay();
+                }
+            }
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _stopSuperWatcher() {
+        if (this._superWatcherId) {
+            GLib.source_remove(this._superWatcherId);
+            this._superWatcherId = 0;
+        }
+        this._superPressedAt = 0;
+        this._hideOverlay();
+    }
+
+    _showOverlay(fromHold) {
+        if (this._superOverlayTimerId) {
+            GLib.source_remove(this._superOverlayTimerId);
+            this._superOverlayTimerId = 0;
+        }
+        const currentWorkspace = this.getCurrentWorkspace();
+        if (!currentWorkspace) return;
+
+        currentWorkspace.showShortcutOverlays();
+        this._superOverlayActive = true;
+        this._superOverlayFromHold = fromHold;
+
+        if (!fromHold) {
+            const timeout = this.state.settings.showAppsOrderTimeout || 1500;
+            this._superOverlayTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, timeout, () => {
+                this._superOverlayTimerId = 0;
+                if (!this.state || this.state.willUnmount) return GLib.SOURCE_REMOVE;
+                if (this._isSuperHeld() && this.state.settings.superNumHotkeysOverlay) {
+                    this._superOverlayFromHold = true;
+                } else {
+                    this._hideOverlay();
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
+    _hideOverlay() {
+        if (this._superOverlayTimerId) {
+            GLib.source_remove(this._superOverlayTimerId);
+            this._superOverlayTimerId = 0;
+        }
+        this._superOverlayActive = false;
+        this._superOverlayFromHold = false;
+        if (!this.workspaces) return;
+        this.workspaces.forEach(workspace => {
+            if (workspace) workspace.hideShortcutOverlays();
+        });
+    }
+
     onAppKeyPress(number) {
-        this.getCurrentWorkspace().onAppKeyPress(number);
+        const ws = this.getCurrentWorkspace();
+        if (!ws) return;
+        ws.onAppKeyPress(number);
+        if (this.state.settings.superNumHotkeysOverlay) {
+            this._showOverlay(this._isSuperHeld());
+        }
     }
 
     onNewAppKeyPress(number) {
-        this.getCurrentWorkspace().onNewAppKeyPress(number);
+        const ws = this.getCurrentWorkspace();
+        if (!ws) return;
+        ws.onNewAppKeyPress(number);
+        if (this.state.settings.superNumHotkeysOverlay) {
+            this._showOverlay(this._isSuperHeld());
+        }
     }
 
     showAppsOrder() {
-        this.getCurrentWorkspace().showAppsOrder();
+        this._showOverlay(false);
     }
 
     cycleMenus() {

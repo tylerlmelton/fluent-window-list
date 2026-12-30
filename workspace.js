@@ -129,21 +129,61 @@ var Workspace = class Workspace {
         if (typeof cb === 'function') cb();
     }
 
+    getShortcutAppGroups() {
+        if (!this.state.settings.superNumHotkeysPinnedOnly) {
+            return this.appGroups;
+        }
+        const seen = new Set();
+        return this.appGroups.filter(appGroup => {
+            if (!appGroup || !appGroup.groupState || !appGroup.groupState.isFavoriteApp) {
+                return false;
+            }
+            const appId = appGroup.groupState.appId;
+            if (seen.has(appId)) {
+                return false;
+            }
+            seen.add(appId);
+            return true;
+        });
+    }
+
     onAppKeyPress(number) {
-        if (!this.appGroups[number - 1]) return;
-        this.appGroups[number - 1].onAppKeyPress(number);
+        const targets = this.getShortcutAppGroups();
+        if (!targets[number - 1]) return;
+        targets[number - 1].onAppKeyPress(number);
     }
 
     onNewAppKeyPress(number) {
-        if (number > this.appGroups.length) return;
-        this.appGroups[number - 1].launchNewInstance();
+        const targets = this.getShortcutAppGroups();
+        if (!targets[number - 1]) return;
+        targets[number - 1].launchNewInstance();
+    }
+
+    showShortcutOverlays() {
+        const targets = this.getShortcutAppGroups();
+        const shown = new Set();
+        const limit = Math.min(targets.length, 10);
+        for (let i = 0; i < limit; i++) {
+            const label = (i === 9) ? '0' : String(i + 1);
+            targets[i].showShortcutOverlay(label);
+            shown.add(targets[i]);
+        }
+        for (let i = 0; i < this.appGroups.length; i++) {
+            if (!shown.has(this.appGroups[i])) {
+                this.appGroups[i].hideShortcutOverlay(true);
+            }
+        }
+    }
+
+    hideShortcutOverlays() {
+        for (let i = 0; i < this.appGroups.length; i++) {
+            this.appGroups[i].hideShortcutOverlay();
+        }
     }
 
     showAppsOrder() {
-        for (let i = 0, len = this.appGroups.length; i < len; i++) {
-            this.appGroups[i].showOrderLabel(i);
-        }
-        setTimeout(() => this.calcAllWindowNumbers(), this.state.settings.showAppsOrderTimeout);
+        this.showShortcutOverlays();
+        setTimeout(() => this.hideShortcutOverlays(), this.state.settings.showAppsOrderTimeout);
     }
 
     cycleMenus(r = 0) {

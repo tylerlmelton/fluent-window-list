@@ -13,6 +13,7 @@ A Windows 11-style grouped window list applet for the Cinnamon desktop, forked f
 - **Click Press Bounce**: Subtle Windows 11-style icon press and release bounce animation (toggleable in settings).
 - **Fluent Hover Previews & Context Menu**: Rounded thumbnail preview flyouts with app icon headers, red-hover close buttons, and system-accent focused window outlines, plus Fluent-styled right-click menus.
 - **Blur Cinnamon Compatible**: Works with the [Blur Cinnamon](https://github.com/klangman/BlurCinnamon) extension for both right-click menus and window thumbnail preview popups (including proper hover-peek layering).
+- **Super+\<number\> Shortcuts & Keycap Overlays**: Launch or switch to apps with `Super+1`–`9`, `Super+0`, and optional numpad (`Super+KP_1`–`KP_0`), with automatic Fluent keycap number badges when holding `Super` and a pinned-apps-only indexing mode.
 - **Panel & HiDPI Support**: Supports top, bottom, left, and right panels as well as HiDPI scaling.
 
 ## Installation

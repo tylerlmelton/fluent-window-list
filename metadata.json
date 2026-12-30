@@ -1,6 +1,6 @@
 {
     "name": "Fluent Window List",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "tylerlmelton",
     "url": "https://github.com/tylerlmelton/fluent-window-list",
     "role": "panellauncher, windowattentionhandler",

@@ -232,6 +232,23 @@ var AppGroup = class AppGroup {
         });
         this.actor.add_child(this.label);
 
+        this.shortcutBadgeLabel = new St.Label({
+            style_class: 'fluent-shortcut-badge-label',
+            important: true,
+            text: ''
+        });
+        this.shortcutBadgeLabel.clutter_text.ellipsize = false;
+        this.shortcutBadge = new St.Bin({
+            style_class: 'fluent-shortcut-badge',
+            reactive: false,
+            important: true,
+            x_align: St.Align.MIDDLE,
+            y_align: St.Align.MIDDLE,
+            show_on_set_parent: false,
+            child: this.shortcutBadgeLabel
+        });
+        this.actor.add_child(this.shortcutBadge);
+
         this.groupState.set({tooltip: new Tooltips.PanelItemTooltip({actor: this.actor}, '', this.state.orientation)});
 
         this._draggable = new DND._Draggable(this.actor);
@@ -310,6 +327,9 @@ var AppGroup = class AppGroup {
         }
         if (this.progressOverlay) {
             this.progressOverlay.style = `background-color: ${theme.pillAccentHex};`;
+        }
+        if (this.shortcutBadge) {
+            this.shortcutBadge.style = `border-color: ${theme.pillAccentHex};`;
         }
         this.updateIndicator(false);
 
@@ -754,6 +774,21 @@ var AppGroup = class AppGroup {
             allocateActor(this.label, new Clutter.ActorBox(), flags);
         }
 
+        // Set Super+<number> shortcut keycap overlay badge position (centered over icon)
+        if (this.shortcutBadge) {
+            const [sMinW, sMinH, sNatW, sNatH] = this.shortcutBadge.get_preferred_size();
+            const sWidth = Math.max(Math.round(18 * scale), sNatW);
+            const sHeight = Math.max(Math.round(18 * scale), sNatH);
+            const iconCenterX = Math.round(this.iconBox.x + this.iconBox.width / 2);
+            const iconCenterY = Math.round(this.iconBox.y + this.iconBox.height / 2);
+            const sBox = new Clutter.ActorBox();
+            sBox.x1 = Math.max(cardBox.x1, Math.floor(iconCenterX - sWidth / 2));
+            sBox.x2 = Math.min(cardBox.x2, sBox.x1 + sWidth);
+            sBox.y1 = Math.max(cardBox.y1, Math.floor(iconCenterY - sHeight / 2));
+            sBox.y2 = Math.min(cardBox.y2, sBox.y1 + sHeight);
+            allocateActor(this.shortcutBadge, sBox, flags);
+        }
+
         // Call set_icon_geometry for support of Cinnamon's minimize animation
         if (this.groupState.metaWindows.length > 0 && this.actor.realized) {
             const rect = new Meta.Rectangle();
@@ -1026,8 +1061,47 @@ var AppGroup = class AppGroup {
     }
 
     showOrderLabel(number) {
-        this.windowsBadgeLabel.text = (number + 1).toString();
-        this.windowsBadge.show();
+        const label = (number === 9) ? '0' : (number + 1).toString();
+        this.showShortcutOverlay(label);
+    }
+
+    showShortcutOverlay(label) {
+        if (!this.shortcutBadge || !this.shortcutBadgeLabel || this.actor.is_finalized()) return;
+        this.shortcutBadgeLabel.text = String(label);
+        const theme = this.state.themeInfo;
+        if (theme) {
+            this.shortcutBadge.style = `border-color: ${theme.pillAccentHex};`;
+        }
+        this.shortcutBadge.remove_all_transitions();
+        if (!this.shortcutBadge.visible) {
+            this.shortcutBadge.opacity = 0;
+            this.shortcutBadge.show();
+        }
+        this.shortcutBadge.ease({
+            opacity: 255,
+            duration: 100,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD
+        });
+    }
+
+    hideShortcutOverlay(immediate = false) {
+        if (!this.shortcutBadge || this.actor.is_finalized() || !this.shortcutBadge.visible) return;
+        this.shortcutBadge.remove_all_transitions();
+        if (immediate) {
+            this.shortcutBadge.opacity = 0;
+            this.shortcutBadge.hide();
+            return;
+        }
+        this.shortcutBadge.ease({
+            opacity: 0,
+            duration: 100,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onStopped: () => {
+                if (this.shortcutBadge && !this.shortcutBadge.is_finalized() && this.shortcutBadge.opacity === 0) {
+                    this.shortcutBadge.hide();
+                }
+            }
+        });
     }
 
     launchNewInstance(offload=false) {
@@ -1218,6 +1292,14 @@ var AppGroup = class AppGroup {
     }
 
     windowHandle() {
+        if (!this.groupState.lastFocused) {
+            if (this.groupState.metaWindows.length > 0) {
+                this.groupState.set({lastFocused: this.groupState.metaWindows[0]});
+            } else {
+                this.launchNewInstance();
+                return;
+            }
+        }
         if (this.groupState.lastFocused.appears_focused) {
             if (this.groupState.metaWindows.length > 1) {
                 let nextWindow = null;

@@ -1,3 +1,13 @@
+cinnamon-applet-fluent-window-list (1.0.1) noble; urgency=medium
+
+  * Add Super+0 / Super+Shift+0 hotkey support for the 10th app slot.
+  * Add optional numpad support (Super+KP_1 through KP_0).
+  * Add automatic Fluent keycap number overlay badges (1-9, 0) when holding
+    Super or triggering Super+<number> shortcuts.
+  * Add option to index pinned apps only for Super+<number> shortcuts.
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Tue, 29 Dec 2026 19:43:00 -0600
+
 cinnamon-applet-fluent-window-list (1.0.0) noble; urgency=medium
 
   * Initial release v1.0.0 with Debian packaging for Launchpad PPA builds.

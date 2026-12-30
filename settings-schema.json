@@ -38,10 +38,13 @@
       "type" : "section",
       "title" : "Hot Keys",
       "keys": [
-        "cycleMenusHotkey",
+        "super-num-hotkeys",
+        "super-num-hotkeys-numpad",
+        "super-num-hotkeys-pinned-only",
+        "super-num-hotkeys-overlay",
         "show-apps-order-hotkey",
         "show-apps-order-timeout",
-        "super-num-hotkeys"
+        "cycleMenusHotkey"
       ]
     },
     "appButtonsSection": {
@@ -166,7 +169,29 @@
   "super-num-hotkeys": {
     "type": "checkbox",
     "default": true,
-    "description": "Enable Super+<number> shortcut to switch/open apps"
+    "description": "Enable Super+<number> shortcuts (1-9, 0) to open/switch apps",
+    "tooltip": "Press Super+1 through Super+9 and Super+0 (for the 10th app) to open or focus apps, or Super+Shift+<number> to launch a new window"
+  },
+  "super-num-hotkeys-numpad": {
+    "dependency": "super-num-hotkeys",
+    "type": "checkbox",
+    "default": true,
+    "description": "Include numpad keys (Super+KP_1 through KP_0)",
+    "tooltip": "Also bind Super+Numpad 1-9 and 0 (and Super+Shift+Numpad) to open or switch apps"
+  },
+  "super-num-hotkeys-pinned-only": {
+    "dependency": "super-num-hotkeys",
+    "type": "checkbox",
+    "default": true,
+    "description": "Only index pinned apps for Super+<number> shortcuts",
+    "tooltip": "When enabled, Super+<number> shortcuts and number badges only apply to pinned apps, ignoring unpinned open windows"
+  },
+  "super-num-hotkeys-overlay": {
+    "dependency": "super-num-hotkeys",
+    "type": "checkbox",
+    "default": true,
+    "description": "Show number overlay badges when holding Super",
+    "tooltip": "Display 1-9 and 0 keycap badges over taskbar icons while holding the Super key or triggering a Super+<number> shortcut"
   },
   "title-display": {
     "type": "combobox",
